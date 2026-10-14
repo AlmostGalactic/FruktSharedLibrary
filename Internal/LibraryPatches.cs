@@ -58,6 +58,10 @@ namespace FruktSharedLibrary.Internal
             // Mods' terminal categories and items: more tab squares and item tiles than the game's prefab has.
             Patch(typeof(TerminalItemsPlateView), nameof(TerminalItemsPlateView.DrawCategories), null, prefix: nameof(TerminalCategories));
             Patch(typeof(TerminalItemsPlateView), nameof(TerminalItemsPlateView.DrawItems), null, prefix: nameof(TerminalItems));
+            // The game checks every item's category against the layout while a map loads, and breaks the whole HUD
+            // if one is missing. Without other mods the layout is first loaded right then, so the categories go in
+            // just before the check.
+            Patch(typeof(Il2CppUI.Terminal.TerminalItemsService), "RefuseLayoutThatCannotBeDrawn", Type.EmptyTypes, prefix: nameof(LayoutChecked));
 
             // Esc belongs to the mod menu while it is open (the pause button ignores the input block).
             Patch(typeof(PauseToggleButton), "OnPressInternal", Type.EmptyTypes, prefix: nameof(PauseButtonPressed));
@@ -174,6 +178,12 @@ namespace FruktSharedLibrary.Internal
         {
             if (Expect<TerminalItemsPlateView>(__instance, nameof(TerminalCategories)))
                 Guard(() => ModCategories.FitCategories(__instance, CountOf(icons)));
+        }
+
+        private static void LayoutChecked(Il2CppUI.Terminal.TerminalItemsService __instance)
+        {
+            if (Expect<Il2CppUI.Terminal.TerminalItemsService>(__instance, nameof(LayoutChecked)))
+                Guard(() => ModCategories.AddToLayout(__instance.Layout));
         }
 
         private static void TerminalItems(TerminalItemsPlateView __instance, Il2CppSystem.Collections.Generic.IReadOnlyList<IIconData> icons)

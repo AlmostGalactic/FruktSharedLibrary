@@ -90,11 +90,16 @@ namespace FruktSharedLibrary.Internal
         /// Adds the categories the layout doesn't have yet, after the game's own. A category named like one the
         /// game already has (two mods asking for the same one, or "Weapons") isn't added twice.
         /// </summary>
-        internal static void AddToLayout()
+        internal static void AddToLayout(SerializedGodInventoryLayout layout = null)
         {
+            if (Categories.Count == 0)
+                return;
             try
             {
-                var layout = FindLayout();
+                if (layout != null)
+                    _layout = layout;
+                else
+                    layout = FindLayout();
                 if (layout == null)
                     return;
                 var current = layout.m_categories;

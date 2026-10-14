@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2
+
+Tested with MelonLoader 0.7.4 on the current FRUKT build
+
+- Fixed: with no other mods installed, a mod's own terminal categories (from `Inventory.AddCategory`) broke the game
+  as soon as a map loaded: no terminal, an empty toolbar and "NA" labels. The game checks every item's category while
+  the map loads, before the library had added the new tabs. They now go in just before that check.
+
 ## 0.4.1
 
 Tested with MelonLoader 0.7.4 on the current FRUKT build

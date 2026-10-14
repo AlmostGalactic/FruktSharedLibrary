@@ -94,6 +94,11 @@ Release steps:
 - [x] **Copies of the game's items.** `Inventory.AddCopy` adds a renamed copy of a game item, like the Human Spawner,
   that works like the original and that a mod can tell apart.
 
+## 0.4.2: released
+
+- [x] **Categories with no other mods installed.** Mod categories are added to the layout before the game checks it
+  while a map loads.
+
 ## Ideas for later
 
 Nothing here is promised:
