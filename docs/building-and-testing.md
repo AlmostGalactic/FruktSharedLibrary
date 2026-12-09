@@ -75,6 +75,20 @@ That builds it and puts `CompatTestMod.dll` in `Mods`. The self-test then checks
 right things were reported. Take it out again with `-Remove`, or it will show up in the mod list as needing an
 update.
 
+### The FslMod test mod
+
+`tools/FslTestMod` is a small mod built on [`FslMod`](fsl-mod.md): a few features (one throws every frame, one is
+added by hand) and a few settings. It's built with the template's `Frukt.Build.targets`, so it checks that file
+as well:
+
+```
+dotnet build tools\FslTestMod
+```
+
+That builds it and puts `FslTestMod.dll` in `Mods`. Its settings go to `UserData/FslTestMod.cfg`, not to
+`MelonPreferences.cfg`. The self-test then checks that its features and settings work. Without it, those checks are
+skipped. Delete `Mods/FslTestMod.dll` when you're done, or it will show up in the mod list as "FSL Test Mod".
+
 ### The UI probe
 
 If the flag file says `probe quit` instead, you get a probe rather than the test. It writes out the layout of the
@@ -93,6 +107,7 @@ takes screenshots. That's how the mod menu was made to match the game's own scre
 
 ```
 FruktSharedLibraryMod.cs   MelonLoader entry point: update loop, GUI and hooks
+Modding/                   FslMod, ModFeature, ModSettings: the optional base class for mods
 Core/                      services, events, game state, scheduler, safe patching, logging, preferences
 Interop/                   IL2CPP casts, collection copying, game event subscriptions
 Gameplay/                  World, LocalPlayer, Sounds, Inventory, Toolbar, mod tools and props
@@ -106,7 +121,7 @@ UI/Native/                 FruktTheme, FruktUi, the native mod menu
 Controls/                  keyboard and mouse input, key binds
 Utilities/                 layers, textures, meshes, thumbnails, file watching, dev tools
 Internal/                  game hooks, trackers, built-in pages, self-test (not public API)
-tools/                     self-test input script, test bundle builder, compatibility test mod
-templates/FruktMod/        the dotnet new template for mods (not part of the library's build)
+tools/                     self-test input script, test bundle builder, compatibility and FslMod test mods
+templates/FruktMod/        the dotnet new template for mods, and Frukt.Build.targets (not part of the library's build)
 docs/                      this documentation
 ```

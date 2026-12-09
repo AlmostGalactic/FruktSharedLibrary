@@ -3,6 +3,7 @@
 | Page | What's on it |
 |------|--------------|
 | [Getting started](getting-started.md) | Setting up a mod project, and a full example mod |
+| [FslMod, features and settings](fsl-mod.md) | `FslMod`, `ModFeature`, `ModSettings`, `KeySetting`: less setup code in your mod |
 | [Core](core.md) | `GameServices`, `GameEvents`, `GameState`, `Scheduler`, `Patcher`, `FruktLog` |
 | [World, player and sounds](world-and-player.md) | `World`, `LocalPlayer`, `Sounds` |
 | [Creatures and damage](creatures.md) | `Creatures`, creature/limb/organ extensions, the body simulation, `Damage`, `Tissue` |
@@ -23,7 +24,8 @@ Everything public also has XML docs, so you get the same descriptions in Intelli
 
 ## Before you start
 
-- It's all static classes and extension methods. There's nothing to create or set up.
+- It's all static classes and extension methods. There's nothing to create or set up. For even less setup code
+  in your own mod, derive it from [`FslMod`](fsl-mod.md).
 - Namespaces match the folders: `FruktSharedLibrary.Core`, `.Gameplay`, `.Entities`, `.Combat`, `.Spawning`,
   `.Objects`, `.Assets`, `.UI`, `.Controls`, `.Interop` and `.Utilities`.
 - Game types keep their interop names, which start with `Il2Cpp` (for example

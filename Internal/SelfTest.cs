@@ -90,6 +90,7 @@ namespace FruktSharedLibrary.Internal
             {
                 _stage = 3;
                 Check("Returned to the main menu", true);
+                Section("FslMod after the map", TestFslModAfterMap);
                 Finish();
             }
         }

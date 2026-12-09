@@ -15,25 +15,43 @@ dotnet new install path\to\FruktSharedLibrary\templates\FruktMod
 Then make a mod:
 
 ```
-dotnet new fruktmod -n MyMod --GameDir "D:\SteamLibrary\steamapps\common\FRUKT" --Author "Your name"
+dotnet new fruktmod -n MyMod --Author "Your name"
 cd MyMod
 dotnet build
 ```
 
-The build puts `MyMod.dll` straight into `FRUKT\Mods`. The project:
+The build puts `MyMod.dll` straight into `FRUKT\Mods`, and `dotnet run` builds it and starts the game. The
+project:
 
+- finds the game by itself: in whichever Steam library FRUKT is installed, or where the `FRUKT_DIR` environment
+  variable or `--GameDir "D:\Games\FRUKT"` says
 - references the library, MelonLoader and every game assembly, so you never have to add one by hand
-- finds the game in the `FRUKT_DIR` environment variable if it's set, otherwise in the folder you gave
-  `--GameDir` (Steam's default folder if you didn't)
 - stops with a clear message if it can't find the game or the library
-- starts you off with a mod menu page and a tool in the terminal
+- starts you off with an [`FslMod`](fsl-mod.md): a setting, a mod menu page, and a feature that adds a tool to the
+  terminal and a key binding
 
-Build with `-p:CopyToGameMods=false` to leave the Mods folder alone. To remove the template again:
+All of the build setup is in `Frukt.Build.targets` next to the project, so the `.csproj` itself is only a few
+lines. Build with `-p:CopyToGameMods=false` to leave the Mods folder alone. To remove the template again:
 `dotnet new uninstall path\to\FruktSharedLibrary\templates\FruktMod`.
 
 ## Project setup
 
-If you'd rather set up the project yourself, make a class library that targets `net6.0`, and reference the library, MelonLoader and the game assemblies:
+If you'd rather set up the project yourself, the easiest way is to copy `templates\FruktMod\Frukt.Build.targets`
+from this repository next to your `.csproj`, and import it:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+  </PropertyGroup>
+  <Import Project="Frukt.Build.targets" />
+</Project>
+```
+
+That gives you everything the template's project has. An existing project can switch to it too: delete its
+`FruktGameDir`, `Reference` and copy-to-Mods lines and add the `Import`.
+
+To do it all by hand instead, make a class library that targets `net6.0`, and reference the library, MelonLoader and the game assemblies:
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
@@ -79,6 +97,14 @@ Put this in your `AssemblyInfo.cs`, next to `MelonInfo` and `MelonGame`:
 ```
 
 It makes MelonLoader load the library before your mod, and warns players who don't have it.
+
+## FslMod: less setup code
+
+Instead of `MelonMod`, your main class can derive from `FslMod`. You get a `Settings` object that saves settings
+and shows them in the mod menu, a `Page` for your buttons, methods like `OnSandboxReady` to override, and
+`ModFeature`s: classes that start by themselves and get updates and game events without any wiring. It's all
+described in [FslMod, features and settings](fsl-mod.md). The example below uses a plain `MelonMod`, which works
+just as well.
 
 ## A full example
 

@@ -26,6 +26,8 @@ namespace FruktSharedLibrary
             FruktLog.Initialize(LoggerInstance);
             FruktConfig.Initialize();
             ModGuard.Initialize();
+            // Mods built on FslMod are wired up as MelonLoader registers them.
+            MelonBase.OnMelonRegistered.Subscribe(FslMod.OnMelonRegistered);
         }
 
         public override void OnInitializeMelon()

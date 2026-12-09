@@ -12,7 +12,7 @@ namespace FruktSharedLibrary.UI
     /// <summary>
     /// The shared in-game mod menu (F8 by default, or the line in the pause menu). Every mod that uses the library
     /// is listed under MODS with its version and author; pages a mod adds with <see cref="AddPage(string)"/> or
-    /// <see cref="AddPreferencesPage"/> appear in that mod's entry. While open the cursor is freed and the game's
+    /// <see cref="AddPreferencesPage(MelonLoader.MelonPreferences_Category, string)"/> appear in that mod's entry. While open the cursor is freed and the game's
     /// button input is blocked.
     /// </summary>
     public static partial class ModMenu

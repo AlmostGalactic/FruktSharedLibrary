@@ -16,6 +16,7 @@ namespace FruktSharedLibrary.Internal
 
         private static IEnumerator TestMainMenu()
         {
+            Section("FslMod", TestFslModStartup);
             Section("Mods using the library", () =>
             {
                 Check("The library checked the installed mods", true, string.Join(", ", ModGuard.All.Select(m => $"{m.Name}={m.State}")));

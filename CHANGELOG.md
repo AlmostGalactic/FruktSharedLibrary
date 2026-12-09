@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+Easier mod setup. Nothing existing changed, so mods built for 0.4.2 work as they are.
+
+- `FslMod`: an optional base class for mods, in place of `MelonMod`. It gives a mod `Settings`, its own mod menu
+  `Page`, and `OnSandboxReady`, `OnSandboxExited` and `OnMainMenuEntered` to override. You never have to call
+  `base`.
+- `ModFeature`: one part of a mod in a class of its own. Every feature in an `FslMod` is found and started by
+  itself, and gets `OnUpdate`, `OnFixedUpdate`, `OnLateUpdate` and the map events with no wiring. Each one runs in
+  its own try/catch.
+- `ModSettings`: `Settings.Add`, `Slider`, `Key` and `Hidden` save settings in a category named after the mod, and
+  show them on a Settings page that updates by itself. `ModSettings.For(this)` works in any `MelonMod`.
+- `KeySetting`: a key binding setting with `WasPressed()` and `IsHeld()`, which stay quiet while the mod menu is
+  open. It shows as a key binding in the menu whatever it's called.
+- The mod template finds FRUKT in whichever Steam library it's installed, so `--GameDir` is optional. Its build
+  setup is in `Frukt.Build.targets`, which other projects can import as well, and `dotnet run` starts the game.
+  New mods start out as an `FslMod` with a setting, a page and a feature.
+
 ## 0.4.2
 
 Tested with MelonLoader 0.7.4 on the current FRUKT build

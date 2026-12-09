@@ -61,6 +61,10 @@ public class MyMod : MelonMod
 }
 ```
 
+For less setup code, derive from `FslMod` instead of `MelonMod`: it gives your mod saved settings that show up in
+the mod menu, its own page, and features that start by themselves. See
+[FslMod, features and settings](docs/fsl-mod.md).
+
 [Getting started](docs/getting-started.md) walks through the project setup and a full example mod. For a
 finished mod to read, see [FSL Party](https://github.com/AlmostGalactic/FslParty), a small demo that uses most of
 the library.

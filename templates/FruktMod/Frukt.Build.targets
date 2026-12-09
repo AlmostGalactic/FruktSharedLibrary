@@ -1,0 +1,76 @@
+<Project>
+  <!--
+    Build setup for a FRUKT mod that uses FruktSharedLibrary. Import it from your .csproj:
+
+      <Import Project="Frukt.Build.targets" />
+
+    It finds the game, references the library, MelonLoader and every game assembly, stops with a clear message
+    if something is missing, and copies the built mod into FRUKT\Mods. `dotnet run` builds the mod and starts the game.
+
+    Where FRUKT is installed (the first one that's set wins):
+      1. FruktGameDir in your .csproj, or on the command line: dotnet build -p:FruktGameDir="D:\Games\FRUKT"
+      2. The FRUKT_DIR environment variable
+      3. The Steam library FRUKT is installed in (read from Steam's libraryfolders.vdf)
+      4. Steam's own folder
+
+    Other switches:
+      CopyToGameMods=false   leave FRUKT\Mods alone
+  -->
+
+  <!-- Sensible defaults for a MelonLoader mod; anything your .csproj sets wins. -->
+  <PropertyGroup>
+    <PlatformTarget Condition="'$(PlatformTarget)' == ''">x64</PlatformTarget>
+    <LangVersion Condition="'$(LangVersion)' == ''">latest</LangVersion>
+    <Nullable Condition="'$(Nullable)' == ''">disable</Nullable>
+    <ImplicitUsings Condition="'$(ImplicitUsings)' == ''">disable</ImplicitUsings>
+    <!-- MelonLoader's IL2CPP runtime targets net6.0, which is out of official support. -->
+    <CheckEolTargetFramework Condition="'$(CheckEolTargetFramework)' == ''">false</CheckEolTargetFramework>
+    <CopyToGameMods Condition="'$(CopyToGameMods)' == ''">true</CopyToGameMods>
+  </PropertyGroup>
+
+  <!-- Finding the game. -->
+  <PropertyGroup Condition="'$(FruktGameDir)' == '' And '$(FRUKT_DIR)' != ''">
+    <FruktGameDir>$(FRUKT_DIR)</FruktGameDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(FruktGameDir)' == ''">
+    <_FruktSteamDir>$([MSBuild]::GetRegistryValueFromView('HKEY_CURRENT_USER\Software\Valve\Steam', 'SteamPath', null, RegistryView.Default))</_FruktSteamDir>
+    <_FruktSteamDir Condition="'$(_FruktSteamDir)' == ''">C:\Program Files (x86)\Steam</_FruktSteamDir>
+    <_FruktLibraryFile>$(_FruktSteamDir)\steamapps\libraryfolders.vdf</_FruktLibraryFile>
+    <_FruktLibraries Condition="Exists('$(_FruktLibraryFile)')">$([System.IO.File]::ReadAllText('$(_FruktLibraryFile)'))</_FruktLibraries>
+    <!-- The "path" of the library whose "apps" list has FRUKT's Steam app id, 3880400, as a key. -->
+    <_FruktLibraryPattern>(?s).*"path"\s*"([^"]*)"[^}]*"apps"\s*\{[^}]*\n\s*"3880400"\s.*</_FruktLibraryPattern>
+    <_FruktLibrary Condition="'$(_FruktLibraries)' != '' And $([System.Text.RegularExpressions.Regex]::IsMatch(`$(_FruktLibraries)`, `$(_FruktLibraryPattern)`))">$([System.Text.RegularExpressions.Regex]::Replace(`$(_FruktLibraries)`, `$(_FruktLibraryPattern)`, `$1`).Replace(`\\`, `\`))</_FruktLibrary>
+    <FruktGameDir Condition="'$(_FruktLibrary)' != ''">$(_FruktLibrary)\steamapps\common\FRUKT</FruktGameDir>
+    <FruktGameDir Condition="'$(FruktGameDir)' == ''">$(_FruktSteamDir)\steamapps\common\FRUKT</FruktGameDir>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <FruktModsDir>$(FruktGameDir)\Mods</FruktModsDir>
+    <!-- `dotnet run`: build, copy into Mods, start the game. -->
+    <RunCommand>$(FruktGameDir)\FRUKT.exe</RunCommand>
+    <RunArguments></RunArguments>
+    <RunWorkingDirectory>$(FruktGameDir)</RunWorkingDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(FruktModsDir)\FruktSharedLibrary.dll" Private="false" />
+    <Reference Include="$(FruktGameDir)\MelonLoader\net6\MelonLoader.dll" Private="false" />
+    <Reference Include="$(FruktGameDir)\MelonLoader\net6\0Harmony.dll" Private="false" />
+    <Reference Include="$(FruktGameDir)\MelonLoader\net6\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(FruktGameDir)\MelonLoader\net6\Il2CppInterop.Common.dll" Private="false" />
+    <!-- Every game and Unity assembly, so you never have to hunt for the one a type lives in. -->
+    <Reference Include="$(FruktGameDir)\MelonLoader\Il2CppAssemblies\*.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckFruktGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(FruktGameDir)\MelonLoader\Il2CppAssemblies')"
+           Text="Can't find FRUKT with MelonLoader at '$(FruktGameDir)'. Set FruktGameDir in $(MSBuildProjectFile), or the FRUKT_DIR environment variable, to the game's folder. If MelonLoader is installed, start the game once so it makes MelonLoader\Il2CppAssemblies." />
+    <Error Condition="!Exists('$(FruktModsDir)\FruktSharedLibrary.dll')"
+           Text="FruktSharedLibrary.dll isn't in '$(FruktModsDir)'. Download it from https://github.com/AlmostGalactic/FruktSharedLibrary/releases and put it there." />
+  </Target>
+
+  <Target Name="CopyModToGame" AfterTargets="Build" Condition="'$(CopyToGameMods)' == 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(FruktModsDir)" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="$(MSBuildProjectName) -> $(FruktModsDir)" />
+  </Target>
+</Project>

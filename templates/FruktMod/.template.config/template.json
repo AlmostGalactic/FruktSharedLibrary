@@ -16,8 +16,8 @@
     "GameDir": {
       "type": "parameter",
       "datatype": "text",
-      "description": "Where FRUKT is installed. Leave it out to use the FRUKT_DIR environment variable, or Steam's default folder.",
-      "defaultValue": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\FRUKT",
+      "description": "Where FRUKT is installed. Leave it out to find it through Steam (or the FRUKT_DIR environment variable).",
+      "defaultValue": "",
       "replaces": "FRUKT_GAME_DIR"
     },
     "Author": {

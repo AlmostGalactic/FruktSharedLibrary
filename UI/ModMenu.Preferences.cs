@@ -12,6 +12,9 @@ namespace FruktSharedLibrary.UI
         private static readonly HashSet<MelonPreferences_Category> UnsavedCategories = new();
         private static bool _saveLoopStarted;
 
+        /// <summary>String entries that are key bindings whatever they're called (from <see cref="ModSettings.Key(string, KeyBind, string, string)"/>).</summary>
+        internal static readonly HashSet<MelonPreferences_Entry> KeyEntries = new();
+
         /// <summary>
         /// Builds a settings page from a MelonPreferences category, so players can change your mod's settings
         /// in game. Every visible entry gets a row that fits its type:
@@ -30,11 +33,14 @@ namespace FruktSharedLibrary.UI
         /// <param name="title">Page title; defaults to the category's display name.</param>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         public static ModMenuPage AddPreferencesPage(MelonPreferences_Category category, string title = null)
+            => AddPreferencesPage(category, title, System.Reflection.Assembly.GetCallingAssembly());
+
+        /// <summary>The same, for a page that belongs to <paramref name="caller"/>'s mod.</summary>
+        internal static ModMenuPage AddPreferencesPage(MelonPreferences_Category category, string title, System.Reflection.Assembly caller)
         {
             if (category == null)
                 throw new ArgumentNullException(nameof(category));
-            var page = AddPage(string.IsNullOrWhiteSpace(title) ? category.DisplayName ?? category.Identifier : title,
-                System.Reflection.Assembly.GetCallingAssembly());
+            var page = AddPage(string.IsNullOrWhiteSpace(title) ? category.DisplayName ?? category.Identifier : title, caller);
             page.Clear();
             foreach (var entry in category.Entries)
             {
@@ -111,6 +117,8 @@ namespace FruktSharedLibrary.UI
 
         private static bool LooksLikeKey(MelonPreferences_Entry entry)
         {
+            if (KeyEntries.Contains(entry))
+                return true;
             bool named = (entry.Identifier ?? string.Empty).IndexOf("key", StringComparison.OrdinalIgnoreCase) >= 0
                 || (entry.DisplayName ?? string.Empty).IndexOf("key", StringComparison.OrdinalIgnoreCase) >= 0
                 || (entry.Identifier ?? string.Empty).IndexOf("bind", StringComparison.OrdinalIgnoreCase) >= 0;
