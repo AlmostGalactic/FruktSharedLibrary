@@ -38,6 +38,7 @@ namespace FruktSharedLibrary
             GameEvents.SandboxExited += Objects.Joints.Clear;
             GameEvents.SandboxExited += Combat.Effects.Clear;
             GameEvents.SandboxExited += Entities.Tissue.StopAll;
+            GameEvents.SandboxExited += Entities.BodyPoses.Clear;
             ModMenu.Initialize();
             BuiltInMenu.Register();
             Scheduler.Every(10f, ContextMenuCarrier.Cleanup);
@@ -69,7 +70,11 @@ namespace FruktSharedLibrary
             GameEvents.RaiseUpdate();
         }
 
-        public override void OnFixedUpdate() => GameEvents.RaiseFixedUpdate();
+        public override void OnFixedUpdate()
+        {
+            Entities.BodyPoses.FixedUpdate();
+            GameEvents.RaiseFixedUpdate();
+        }
 
         public override void OnLateUpdate()
         {
