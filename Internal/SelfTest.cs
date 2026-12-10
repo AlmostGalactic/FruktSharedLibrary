@@ -370,16 +370,28 @@ namespace FruktSharedLibrary.Internal
             // ---------------------------------------------------- damage
             float wholenessBefore = 0f;
             Vector3 headPoint = default;
+            FleshLoss headLoss = null;
+            void OnFleshLost(FleshLoss loss)
+            {
+                if (headLoss == null || Vector3.Distance(loss.Center, headPoint) < Vector3.Distance(headLoss.Center, headPoint))
+                    headLoss = loss;
+            }
+            GameEvents.FleshLost += OnFleshLost;
             Section("Damage", () =>
             {
                 wholenessBefore = head.GetWholeness();
                 headPoint = head.GetRigidbody().worldCenterOfMass;
-                Check("Damage.Apply(head)", Damage.Apply(head, headPoint, 3, 1f));
+                Check("Damage.Apply(head)", Damage.Apply(head, headPoint, 3, 40f));
             });
             for (float end = Now() + 1.5f; Now() < end;) yield return null;
+            GameEvents.FleshLost -= OnFleshLost;
             bool negativeWorked = false;
             Section("Damage (deferred)", () =>
             {
+                // A hit at the head's centre lowers wholeness without always carving voxels, so this only asks for an
+                // event with voxels in it, wherever the game carved them.
+                Check("GameEvents.FleshLost reports lost voxels", headLoss != null && headLoss.Count > 0,
+                    headLoss == null ? "no event" : $"{headLoss.Count} voxels, {Vector3.Distance(headLoss.Center, headPoint):0.00} m from the hit");
                 float after = head.Exists() ? head.GetWholeness() : -1f;
                 negativeWorked = after < wholenessBefore - 1e-4f;
                 Check("Damage reduced head wholeness", negativeWorked, $"{wholenessBefore:0.####} -> {after:0.####}");

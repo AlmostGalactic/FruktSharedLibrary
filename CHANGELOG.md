@@ -1,10 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.5.1
+
+Tested with MelonLoader 0.7.4 on the current FRUKT build
 
 - `GameEvents.FleshLost`: a body part lost flesh, from anything at all (bullets, blades, cuts, explosions, acid). You
   get the body part and where every voxel that went was, so a mod can react right where a wound opens. Bodies are
-  only tracked while something listens, and checking costs at most a millisecond a frame.
+  only tracked while something listens, and checking costs at most a millisecond a frame. With debug logging on, a
+  summary of what it saw goes to the log every 30 seconds.
 
 ## 0.5.0
 

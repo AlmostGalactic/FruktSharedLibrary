@@ -115,6 +115,10 @@ Release steps:
 - [x] A full self-test run on the release build.
 - [x] Upload the DLL and XML docs to the GitHub release.
 
+## 0.5.1: released
+
+- [x] **Where flesh was lost.** `GameEvents.FleshLost` says where a body part lost voxels, whatever did it.
+
 ## Ideas for later
 
 Nothing here is promised:

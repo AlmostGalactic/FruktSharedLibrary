@@ -61,7 +61,7 @@ namespace FruktSharedLibrary.Internal
         }
 
         // A summary in the debug log every so often, for when a mod's FleshLost handling seems to stop.
-        private static int _changes, _compares, _raised;
+        private static int _changes, _compares, _raised, _late;
         private static float _nextReport;
 
         internal static void Update()
@@ -70,8 +70,8 @@ namespace FruktSharedLibrary.Internal
             {
                 _nextReport = Time.unscaledTime + 30f;
                 if (_changes > 0)
-                    FruktLog.Debug($"FleshLost: last 30 s: {_changes} body changes, {_compares} checked, {_raised} losses, {Copies.Count} body parts copied, {Dirty.Count} waiting");
-                _changes = _compares = _raised = 0;
+                    FruktLog.Debug($"FleshLost: last 30 s: {_changes} body changes, {_compares} checked, {_raised} losses, {_late} first seen changed, {Copies.Count} body parts copied, {Dirty.Count} waiting");
+                _changes = _compares = _raised = _late = 0;
             }
             if (Dirty.Count == 0)
                 return;
@@ -116,6 +116,7 @@ namespace FruktSharedLibrary.Internal
             if (!Copies.TryGetValue(mesh.Pointer, out var copy))
             {
                 // Not seen before (a piece just cut off, or a body from before anyone listened): from now on.
+                _late++;
                 var limb = Creatures.LimbFromGameObject(mesh.gameObject);
                 if (limb != null)
                     Take(mesh, limb);

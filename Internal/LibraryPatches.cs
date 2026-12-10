@@ -58,6 +58,8 @@ namespace FruktSharedLibrary.Internal
             // Bodies' voxels changing, for GameEvents.FleshLost.
             Patch(typeof(Il2CppVoxelMeshGeneration.VoxelMesh), nameof(Il2CppVoxelMeshGeneration.VoxelMesh.SyncJobsVoxelsData), null, postfix: nameof(VoxelsChanged));
             Patch(typeof(Il2CppVoxelMeshGeneration.VoxelMesh), nameof(Il2CppVoxelMeshGeneration.VoxelMesh.MorphMesh), null, postfix: nameof(VoxelsChanged));
+            // MorphMesh only asks for the change; it's done by a job and lands here, when the voxels have really changed.
+            Patch(typeof(Il2CppVoxelMeshGeneration.VoxelMesh), "OnMorphExecuted", null, postfix: nameof(VoxelsChanged));
 
             // Mods' terminal categories and items: more tab squares and item tiles than the game's prefab has.
             Patch(typeof(TerminalItemsPlateView), nameof(TerminalItemsPlateView.DrawCategories), null, prefix: nameof(TerminalCategories));
