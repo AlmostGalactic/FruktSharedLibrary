@@ -119,6 +119,10 @@ Release steps:
 
 - [x] **Where flesh was lost.** `GameEvents.FleshLost` says where a body part lost voxels, whatever did it.
 
+## 0.5.2: released
+
+- [x] **Right-click menus on mod props.** Placed copies get the game's prop menu, with Delete and mods' actions.
+
 ## Ideas for later
 
 Nothing here is promised:

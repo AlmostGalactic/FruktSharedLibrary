@@ -47,7 +47,7 @@ namespace FruktSharedLibrary.Internal
 
             // Custom context-menu actions
             Patch(typeof(LimbContextMenuActionsHandler), nameof(LimbContextMenuActionsHandler.InitializeContextActions), Type.EmptyTypes, postfix: nameof(LimbMenu));
-            Patch(typeof(PropContextMenuActionsHandler), nameof(PropContextMenuActionsHandler.InitializeContextActions), Type.EmptyTypes, postfix: nameof(PropMenu));
+            Patch(typeof(PropContextMenuActionsHandler), nameof(PropContextMenuActionsHandler.InitializeContextActions), Type.EmptyTypes, prefix: nameof(ModPropMenu), postfix: nameof(PropMenu));
             Patch(typeof(FirearmContextMenuActionsHandler), nameof(FirearmContextMenuActionsHandler.InitializeContextActions), Type.EmptyTypes, postfix: nameof(FirearmMenu));
             Patch(typeof(NPCSpawnerContextMenuActionsHandler), nameof(NPCSpawnerContextMenuActionsHandler.InitializeContextActions), Type.EmptyTypes, postfix: nameof(SpawnerMenu));
             Patch(typeof(SpinnerContextMenuActionsHandler), nameof(SpinnerContextMenuActionsHandler.InitializeContextActions), Type.EmptyTypes, postfix: nameof(SpinnerMenu));
@@ -124,6 +124,24 @@ namespace FruktSharedLibrary.Internal
         {
             if (Expect<LimbContextMenuActionsHandler>(__instance, nameof(LimbMenu)))
                 Guard(() => ContextMenuCarrier.LimbHandlerPostfix(__instance, __result));
+        }
+
+        // A mod prop's copy has the game's prop menu but isn't one of the game's props: its own actions (which need
+        // the game's prop) are skipped, leaving the list to the library's.
+        private static bool ModPropMenu(PropContextMenuActionsHandler __instance, ref Il2CppSystem.Collections.Generic.List<Il2CppPlayer.ContextMenu.Actions.ContextMenuAction> __result)
+        {
+            try
+            {
+                if (__instance == null || __instance.m_prop != null || Gameplay.ModProp.CopyOf(__instance.gameObject) == null)
+                    return true;
+                __result = new Il2CppSystem.Collections.Generic.List<Il2CppPlayer.ContextMenu.Actions.ContextMenuAction>();
+                return false;
+            }
+            catch (Exception e)
+            {
+                FruktLog.Error("Mod prop menu failed", e);
+                return true;
+            }
         }
 
         private static void PropMenu(PropContextMenuActionsHandler __instance, Il2CppSystem.Collections.Generic.List<Il2CppPlayer.ContextMenu.Actions.ContextMenuAction> __result)

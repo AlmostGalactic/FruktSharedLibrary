@@ -15,7 +15,9 @@ namespace FruktSharedLibrary.Gameplay
     /// <summary>
     /// A prop a mod adds to the inventory. It's listed under Props in the terminal, the player puts it on the
     /// toolbar like the game's own props, and while they hold it a hologram shows where it will go: left click
-    /// puts a copy there and the mouse wheel turns it. Make one with
+    /// puts a copy there and the mouse wheel turns it. Right-clicking a copy opens its menu, with Delete and any
+    /// actions mods add for <see cref="UI.ContextMenuTarget.Prop"/> (use <see cref="CopyOf"/> to tell which prop
+    /// was clicked). Make one with
     /// <see cref="Inventory.AddProp(string, Mesh, Material, float)"/> or
     /// <see cref="Inventory.AddProp(string, GameObject)"/>. Everything a <see cref="ModTool"/> has works too, so
     /// you can also listen for the mouse buttons yourself.
@@ -235,6 +237,7 @@ namespace FruktSharedLibrary.Gameplay
                     Copies.Remove(key);
             }
             Copies[placed.Pointer] = (placed, this);
+            var menu = AddContextMenu(placed);
             if (Placed != null)
             {
                 foreach (Action<GameObject> handler in Placed.GetInvocationList())
@@ -249,7 +252,44 @@ namespace FruktSharedLibrary.Gameplay
                     }
                 }
             }
+            // Built once the mods have set the copy up, so their actions see it as it will be.
+            try
+            {
+                if (menu != null && !menu.Initialized)
+                    menu.Initialize();
+            }
+            catch (Exception e)
+            {
+                FruktLog.Warning($"'{Name}' copies won't have a right-click menu: {e.Message}");
+            }
             return placed;
+        }
+
+        private static bool _deleteAdded;
+
+        // Right-clicking a placed copy opens the game's prop menu, titled with the prop's name. It lists Delete and
+        // whatever mods add with ContextMenus.AddAction(ContextMenuTarget.Prop, ...) (ModProp.CopyOf tells which
+        // prop was clicked).
+        private Il2CppSpawnables.ContextMenus.PropContextMenuActionsHandler AddContextMenu(GameObject placed)
+        {
+            try
+            {
+                var handler = placed.AddComponent(Il2CppInterop.Runtime.Il2CppType.Of<Il2CppSpawnables.ContextMenus.PropContextMenuActionsHandler>())
+                    .Cast<Il2CppSpawnables.ContextMenus.PropContextMenuActionsHandler>();
+                handler.m_title = Name;
+                if (!_deleteAdded)
+                {
+                    _deleteAdded = true;
+                    UI.ContextMenus.AddAction(UI.ContextMenuTarget.Prop, "Delete", context => Object.Destroy(context.GameObject),
+                        context => CopyOf(context.GameObject) != null, priority: 0);
+                }
+                return handler;
+            }
+            catch (Exception e)
+            {
+                FruktLog.Warning($"'{Name}' copies won't have a right-click menu: {e.Message}");
+                return null;
+            }
         }
 
         /// <summary>The prop <paramref name="copy"/> was placed from, or null if it isn't a placed copy of one.</summary>

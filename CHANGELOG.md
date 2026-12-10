@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.2
+
+Tested with MelonLoader 0.7.4 on the current FRUKT build
+
+- Placed mod props have a right-click menu, like the game's own props. It's titled with the prop's name and has
+  Delete. Add your own actions with `ContextMenus.AddAction(ContextMenuTarget.Prop, ...)`: `context.GameObject` is
+  the copy that was clicked, and `ModProp.CopyOf(context.GameObject)` tells you which prop it is.
+
 ## 0.5.1
 
 Tested with MelonLoader 0.7.4 on the current FRUKT build
