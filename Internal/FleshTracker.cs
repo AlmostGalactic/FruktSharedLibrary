@@ -55,12 +55,24 @@ namespace FruktSharedLibrary.Internal
         {
             if (mesh == null || !Listening)
                 return;
+            _changes++;
             if (Dirty.Add(mesh.Pointer))
                 DirtyMeshes[mesh.Pointer] = mesh;
         }
 
+        // A summary in the debug log every so often, for when a mod's FleshLost handling seems to stop.
+        private static int _changes, _compares, _raised;
+        private static float _nextReport;
+
         internal static void Update()
         {
+            if (Time.unscaledTime >= _nextReport)
+            {
+                _nextReport = Time.unscaledTime + 30f;
+                if (_changes > 0)
+                    FruktLog.Debug($"FleshLost: last 30 s: {_changes} body changes, {_compares} checked, {_raised} losses, {Copies.Count} body parts copied, {Dirty.Count} waiting");
+                _changes = _compares = _raised = 0;
+            }
             if (Dirty.Count == 0)
                 return;
             Clock.Restart();
@@ -70,6 +82,7 @@ namespace FruktSharedLibrary.Internal
                 if (Clock.Elapsed.TotalMilliseconds >= BudgetMs)
                     break;
                 Done.Add(key);
+                _compares++;
                 try
                 {
                     Compare(DirtyMeshes[key]);
@@ -137,7 +150,10 @@ namespace FruktSharedLibrary.Internal
                 lost.Add(origin + ex * x + ey * y + ez * z);
             }
             if (lost != null && copy.Limb.Exists())
+            {
+                _raised++;
                 GameEvents.RaiseFleshLost(new FleshLoss(copy.Limb, mesh, lost, ex.magnitude));
+            }
         }
 
         private static Vector3 World(VoxelMesh mesh, int x, int y, int z)
