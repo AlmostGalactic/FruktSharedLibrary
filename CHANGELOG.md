@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-Easier mod setup. Nothing existing changed, so mods built for 0.4.2 work as they are.
+Easier mod setup, and posing bodies. Nothing existing changed, so mods built for 0.4.2 work as they are.
+
+- `BodyPoses`: `person.SetBonePose(bone, new BonePose(turn, bend, lean))` turns a person's spine, chest, head or
+  limbs away from what the game animates, in degrees measured from the body. It goes through the game's own bone
+  override layer, so the physical body follows with its weight and balance, and poses ease in and out over the
+  time you give. `ClearBonePose` and `ClearBodyPose` ease them back.
 
 - `FslMod`: an optional base class for mods, in place of `MelonMod`. It gives a mod `Settings`, its own mod menu
   `Page`, and `OnSandboxReady`, `OnSandboxExited` and `OnMainMenuEntered` to override. You never have to call

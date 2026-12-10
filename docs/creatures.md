@@ -95,6 +95,35 @@ The organ classes are in `Il2CppLVA.Organs.Variants`: `Brain`, `Heart`, `Lung`, 
 you can call `GetOrganName`, `GetLimb`, `GetCreature`, `GetIntegrity` (how much of it is left) and
 `GetEfficiency` (how well it's working).
 
+## Posing bodies
+
+`BodyPoses` bends a person's body on top of what the game animates: twist the chest into a punch, snap the head back
+from a hit, double someone over. It goes through the game's own bone override layer, the one its pain reactions
+use, so the physical body follows the pose with its own weight and balance instead of snapping to it, and the walk
+or idle underneath keeps going.
+
+```csharp
+using Il2CppLVA.Puppeteers.Variants.Humanoid; // HPBoneType
+
+// A right cross: the chest turns left through the punch, then back.
+person.SetBonePose(HPBoneType.Spine2, new BonePose(-40f, 8f), blendSeconds: 0.08f);
+Scheduler.After(0.3f, () => person.ClearBonePose(HPBoneType.Spine2));
+```
+
+A `BonePose` is in degrees, measured from the body: `Turn` twists the bone to the body's right round the up axis,
+`Bend` tips it forwards and `Lean` tips it over to the body's right. Bones are the game's `HPBoneType`: `Pelvis`,
+`Spine1` (lower back), `Spine2` (chest), `Head`, and the arms and legs. Turning a bone turns everything above it
+too, so the head turns with the chest unless you turn it back.
+
+| Member | Description |
+|--------|-------------|
+| `SetBonePose(bone, pose, weight, blendSeconds)` | Turns a bone away from its animated pose and keeps it there. `weight` (0 to 1) is how much of the pose is used. Calling it every frame with a changing pose is fine and cheap. Returns false for anything that isn't a whole, animated person. |
+| `ClearBonePose(bone, blendSeconds)` | Eases one bone back to the animation. |
+| `ClearBodyPose(blendSeconds)` | Eases every posed bone of the person back. |
+| `GetBonePose(bone)` | The pose a bone is easing towards, or `BonePose.None`. |
+
+Poses end by themselves when the person dies or is deleted, and when the map is left.
+
 ## Growing flesh back and eating it away
 
 `Tissue.Regrow` brings back destroyed and damaged flesh, and the organs in it work again. It grows out from what's
