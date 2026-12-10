@@ -55,6 +55,10 @@ namespace FruktSharedLibrary.Internal
             // Every menu click; lets drop-down groups and toggles act without closing the menu.
             Patch(typeof(Il2CppPlayer.ContextMenu.Actions.ContextMenuAction), nameof(Il2CppPlayer.ContextMenu.Actions.ContextMenuAction.Execute), Type.EmptyTypes, prefix: nameof(MenuActionExecute));
 
+            // Bodies' voxels changing, for GameEvents.FleshLost.
+            Patch(typeof(Il2CppVoxelMeshGeneration.VoxelMesh), nameof(Il2CppVoxelMeshGeneration.VoxelMesh.SyncJobsVoxelsData), null, postfix: nameof(VoxelsChanged));
+            Patch(typeof(Il2CppVoxelMeshGeneration.VoxelMesh), nameof(Il2CppVoxelMeshGeneration.VoxelMesh.MorphMesh), null, postfix: nameof(VoxelsChanged));
+
             // Mods' terminal categories and items: more tab squares and item tiles than the game's prefab has.
             Patch(typeof(TerminalItemsPlateView), nameof(TerminalItemsPlateView.DrawCategories), null, prefix: nameof(TerminalCategories));
             Patch(typeof(TerminalItemsPlateView), nameof(TerminalItemsPlateView.DrawItems), null, prefix: nameof(TerminalItems));
@@ -178,6 +182,13 @@ namespace FruktSharedLibrary.Internal
         {
             if (Expect<TerminalItemsPlateView>(__instance, nameof(TerminalCategories)))
                 Guard(() => ModCategories.FitCategories(__instance, CountOf(icons)));
+        }
+
+        private static void VoxelsChanged(Il2CppVoxelMeshGeneration.VoxelMesh __instance)
+        {
+            // Cheap when nothing listens; called a lot, so no Expect bookkeeping.
+            if (FleshTracker.Listening)
+                Guard(() => FleshTracker.Changed(__instance));
         }
 
         private static void LayoutChecked(Il2CppUI.Terminal.TerminalItemsService __instance)

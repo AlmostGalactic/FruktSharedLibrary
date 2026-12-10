@@ -51,12 +51,15 @@ the event.
 | `CreatureRemoved(AbstractCreature)` | A creature left the world. It may already be destroyed. |
 | `LimbDetached(AbstractCreature, AbstractLimb)` | A limb came off, along with everything attached below it. You get the creature that now owns the piece, and the piece's root limb. |
 | `KillAdded(int)` | The kill counter went up. You get the new count. |
+| `FleshLost(FleshLoss)` | A body part lost flesh, whatever did it: a bullet, a blade, a cut, an explosion, acid. `FleshLoss` has the `Limb`, the world position of every voxel that went (`Points`), their `Center` and the `VoxelSize`. Bodies are only tracked while something listens. |
 | `FirearmFired(Firearm)` | A gun fired. |
 | `Update`, `FixedUpdate`, `LateUpdate` | Every frame or physics step, after the library's own update. |
 
 ```csharp
 GameEvents.CreatureDied += creature => LoggerInstance.Msg($"{creature.GetDisplayName()} died");
 GameEvents.LimbDetached += (owner, part) => Notifications.Show($"{part.name} came off");
+// Where a wound just opened up, wherever it came from.
+GameEvents.FleshLost += loss => Effects.Burst(loss.Center, Color.red);
 ```
 
 If you want one of the game's own `IManagedEvent`s directly, use [`Listen`](interop-and-utilities.md#game-events).

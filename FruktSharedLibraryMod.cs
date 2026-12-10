@@ -39,6 +39,8 @@ namespace FruktSharedLibrary
             GameEvents.SandboxExited += Combat.Effects.Clear;
             GameEvents.SandboxExited += Entities.Tissue.StopAll;
             GameEvents.SandboxExited += Entities.BodyPoses.Clear;
+            GameEvents.SandboxExited += FleshTracker.Clear;
+            GameEvents.CreatureSpawned += FleshTracker.CreatureSpawned;
             ModMenu.Initialize();
             BuiltInMenu.Register();
             Scheduler.Every(10f, ContextMenuCarrier.Cleanup);
@@ -57,6 +59,7 @@ namespace FruktSharedLibrary
             Scheduler.Tick();
             GameFlow.Update();
             CreatureTracker.Update();
+            FleshTracker.Update();
             Gameplay.Toolbar.Update();
             ModItems.Update();
             ModCategories.Update();

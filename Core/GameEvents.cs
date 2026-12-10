@@ -60,6 +60,31 @@ namespace FruktSharedLibrary.Core
         /// <summary>The kill counter went up. Argument: the new kill count.</summary>
         public static event Action<int> KillAdded;
 
+        /// <summary>
+        /// A body part lost flesh: voxels were taken away by a bullet, a blade, an explosion, a cut or anything else.
+        /// You get where each one was. Raised a frame or so after the game changes the body. While nothing listens,
+        /// the library doesn't track bodies at all.
+        /// </summary>
+        public static event Action<FleshLoss> FleshLost
+        {
+            add
+            {
+                bool first = _fleshLost == null;
+                _fleshLost += value;
+                // Bodies already about get copied now, so their first wound can be found.
+                if (first)
+                {
+                    foreach (var creature in Entities.Creatures.All)
+                        Internal.FleshTracker.CreatureSpawned(creature);
+                }
+            }
+            remove => _fleshLost -= value;
+        }
+
+        private static Action<FleshLoss> _fleshLost;
+        internal static bool HasFleshLostHandlers => _fleshLost != null;
+        internal static void RaiseFleshLost(FleshLoss loss) => Raise(_fleshLost, loss, nameof(FleshLost));
+
         // ------------------------------------------------------------ weapons
 
         /// <summary>A firearm fired a shot.</summary>
