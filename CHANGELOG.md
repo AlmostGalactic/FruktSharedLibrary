@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
+
+Tested with MelonLoader 0.7.4 on the current FRUKT build
 
 Easier mod setup, and posing bodies. Nothing existing changed, so mods built for 0.4.2 work as they are.
 

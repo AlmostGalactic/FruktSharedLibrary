@@ -99,6 +99,22 @@ Release steps:
 - [x] **Categories with no other mods installed.** Mod categories are added to the layout before the game checks it
   while a map loads.
 
+## 0.5.0: released
+
+Four big features rather than five; released as a minor version anyway, by the maintainer's call:
+
+- [x] **FslMod and features.** An optional base class for mods, with parts of a mod in classes that start and update
+  by themselves.
+- [x] **Settings with a page.** `ModSettings` and `KeySetting`: saved settings that show up in the mod menu.
+- [x] **A template that finds the game.** `Frukt.Build.targets` finds FRUKT through Steam, and `dotnet run` starts it.
+- [x] **Posing bodies.** `BodyPoses` turns the spine, chest and head on top of the game's animation.
+
+Release steps:
+
+- [x] Set the version to 0.5.0 and turn the changelog's Unreleased section into 0.5.0.
+- [x] A full self-test run on the release build.
+- [x] Upload the DLL and XML docs to the GitHub release.
+
 ## Ideas for later
 
 Nothing here is promised:
