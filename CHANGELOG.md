@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.3
+
+Tested with MelonLoader 0.7.4 on the current FRUKT build
+
+- `Sounds.LoadWav(path)` and `Sounds.LoadWav(bytes, name)` load a WAV file (8, 16 or 24-bit PCM or 32-bit float,
+  mono or stereo, any rate) as a clip for `Sounds.PlayClip`. Unity's own `AudioClip.Create` and `SetData` throw in
+  this game's build, so the library makes the clip through the engine directly.
+
 ## 0.5.2
 
 Tested with MelonLoader 0.7.4 on the current FRUKT build

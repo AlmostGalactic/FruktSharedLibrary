@@ -123,6 +123,10 @@ Release steps:
 
 - [x] **Right-click menus on mod props.** Placed copies get the game's prop menu, with Delete and mods' actions.
 
+## 0.5.3: released
+
+- [x] **Loading sounds.** `Sounds.LoadWav` makes a clip from a WAV file or bytes.
+
 ## Ideas for later
 
 Nothing here is promised:

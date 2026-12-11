@@ -97,6 +97,106 @@ namespace FruktSharedLibrary.Gameplay
             return source;
         }
 
+        /// <summary>
+        /// Loads a WAV file (8, 16 or 24-bit PCM, or 32-bit float; any rate, mono or stereo) as a clip to play with
+        /// <see cref="PlayClip"/>.
+        /// </summary>
+        public static AudioClip LoadWav(string path)
+            => LoadWav(System.IO.File.ReadAllBytes(path), System.IO.Path.GetFileNameWithoutExtension(path));
+
+        /// <summary>Loads a WAV file held in memory, for example an embedded resource of your mod.</summary>
+        public static AudioClip LoadWav(byte[] data, string name)
+        {
+            if (data == null || data.Length < 44 || System.Text.Encoding.ASCII.GetString(data, 0, 4) != "RIFF"
+                || System.Text.Encoding.ASCII.GetString(data, 8, 4) != "WAVE")
+                throw new ArgumentException($"'{name}' isn't a WAV file.");
+            int format = 0, channels = 0, rate = 0, bits = 0, start = -1, length = 0;
+            for (int at = 12; at + 8 <= data.Length;)
+            {
+                string id = System.Text.Encoding.ASCII.GetString(data, at, 4);
+                int size = BitConverter.ToInt32(data, at + 4);
+                if (id == "fmt ")
+                {
+                    format = BitConverter.ToUInt16(data, at + 8);
+                    channels = BitConverter.ToUInt16(data, at + 10);
+                    rate = BitConverter.ToInt32(data, at + 12);
+                    bits = BitConverter.ToUInt16(data, at + 22);
+                    if (format == 0xFFFE && size >= 40)
+                        format = BitConverter.ToUInt16(data, at + 32);   // WAVE_FORMAT_EXTENSIBLE: the real format
+                }
+                else if (id == "data")
+                {
+                    start = at + 8;
+                    length = Math.Min(size, data.Length - start);
+                    break;
+                }
+                at += 8 + size + (size & 1);
+            }
+            if (start < 0 || channels < 1 || rate < 1)
+                throw new ArgumentException($"'{name}' has no sound in it.");
+            if (!(format == 1 && (bits == 8 || bits == 16 || bits == 24)) && !(format == 3 && bits == 32))
+                throw new ArgumentException($"'{name}' is {bits}-bit format {format}; use 8, 16 or 24-bit PCM or 32-bit float.");
+
+            int bytes = bits / 8, count = length / bytes;
+            var samples = new float[count];
+            for (int i = 0, p = start; i < count; i++, p += bytes)
+            {
+                samples[i] = bits switch
+                {
+                    8 => (data[p] - 128) / 128f,
+                    16 => BitConverter.ToInt16(data, p) / 32768f,
+                    24 => ((data[p] | data[p + 1] << 8 | (sbyte)data[p + 2] << 16)) / 8388608f,
+                    _ => BitConverter.ToSingle(data, p),
+                };
+            }
+            var clip = CreateClip(name, count / channels, channels, rate, samples);
+            clip.hideFlags = HideFlags.DontUnloadUnusedAsset;
+            return clip;
+        }
+
+        private static System.Reflection.MethodInfo _construct, _createUserSound, _setData;
+
+        // AudioClip.Create and SetData can't be used: their managed halves pin spans, which this game's build of
+        // the runtime leaves out. The engine functions under them take the clip's native pointer and a
+        // (pointer, length) wrapper, so they're called directly with pinned managed memory.
+        private static AudioClip CreateClip(string name, int frames, int channels, int rate, float[] samples)
+        {
+            const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic
+                                                       | System.Reflection.BindingFlags.Public;
+            _construct ??= typeof(AudioClip).GetMethod("Construct_Internal", any, null, Type.EmptyTypes, null);
+            _createUserSound ??= typeof(AudioClip).GetMethod("CreateUserSound_Injected", any);
+            _setData ??= typeof(AudioClip).GetMethod("SetData_Injected", any);
+            if (_construct == null || _createUserSound == null || _setData == null)
+                throw new MissingMethodException("This game's AudioClip has no engine functions to make a clip with.");
+
+            var clip = (AudioClip)_construct.Invoke(null, null);
+            IntPtr self = clip.m_CachedPtr;
+            var chars = name.ToCharArray();
+            var nameHandle = System.Runtime.InteropServices.GCHandle.Alloc(chars, System.Runtime.InteropServices.GCHandleType.Pinned);
+            var dataHandle = System.Runtime.InteropServices.GCHandle.Alloc(samples, System.Runtime.InteropServices.GCHandleType.Pinned);
+            try
+            {
+                _createUserSound.Invoke(null, new object[] { self, SpanWrapper(nameHandle.AddrOfPinnedObject(), chars.Length), frames, channels, rate, false });
+                _setData.Invoke(null, new object[] { self, SpanWrapper(dataHandle.AddrOfPinnedObject(), samples.Length), 0 });
+            }
+            finally
+            {
+                nameHandle.Free();
+                dataHandle.Free();
+            }
+            return clip;
+        }
+
+        private static object SpanWrapper(IntPtr begin, int length)
+        {
+            object wrapper = new UnityEngine.Bindings.ManagedSpanWrapper();
+            const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public
+                                                          | System.Reflection.BindingFlags.NonPublic;
+            typeof(UnityEngine.Bindings.ManagedSpanWrapper).GetField("begin", fields)!.SetValue(wrapper, begin);
+            typeof(UnityEngine.Bindings.ManagedSpanWrapper).GetField("length", fields)!.SetValue(wrapper, length);
+            return wrapper;
+        }
+
         private static readonly Dictionary<SoundGroup, UnityEngine.Audio.AudioMixerGroup> Groups = new();
 
         /// <summary>The game's mixer group for a kind of sound (cached; looked up by name in the game's mixer).</summary>
